@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Zip</title>
+  <meta name="description" content="Zip, a draw-one-line logic puzzle with boards for every weekday, playable offline.">
+  <meta name="theme-color" content="#fbf1eb" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#241712" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Zip">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="preload" href="./fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./css/shell.css">
+  <link rel="stylesheet" href="./css/game.css">
+</head>
+<body>
+  <!-- Icons from Lucide (ISC), see THIRD-PARTY-LICENSES.txt -->
+  <svg class="sprite" aria-hidden="true">
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol>
+    <symbol id="i-hint" viewBox="0 0 24 24"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></symbol>
+    <symbol id="i-clear" viewBox="0 0 24 24"><path d="M21 21H8a2 2 0 0 1-1.42-.587l-3.994-3.999a2 2 0 0 1 0-2.828l10-10a2 2 0 0 1 2.829 0l5.999 6a2 2 0 0 1 0 2.828L12.834 21"/><path d="m5.082 11.09 8.828 8.828"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5"/><path d="M12 17h.01"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24"><path d="M11 4.702a.7.7 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.7.7 0 0 0 11 19.298z"/><path d="m16.5 14.5 5-5"/><path d="m16.5 9.5 5 5"/></symbol>
+    <symbol id="i-new" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M8 12h8"/><path d="M12 8v8"/></symbol>
+  </svg>
+
+  <main class="app">
+    <header class="bar">
+      <h1>Zip</h1>
+      <div class="bar-actions">
+        <button type="button" class="icon-btn" id="howBtn" aria-haspopup="dialog" aria-label="How to play"><svg class="icon" aria-hidden="true"><use href="#i-help"/></svg></button>
+        <button type="button" class="icon-btn" id="soundBtn" aria-label="Sound"><svg class="icon" aria-hidden="true"><use href="#i-sound"/></svg></button>
+      </div>
+    </header>
+
+    <div class="play">
+      <div class="status">
+        <button type="button" class="level-btn" id="dayBtn" aria-haspopup="dialog"><span id="puzzleNo"></span><svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></button>
+        <span class="quiet" id="boardSize"></span>
+        <span class="timer" id="timer" aria-label="Elapsed time">0:00</span>
+      </div>
+      <div class="board" id="board" tabindex="0" role="application" aria-label="Zip board"></div>
+      <p class="message" id="message" aria-live="polite"></p>
+    </div>
+
+    <div class="foot">
+      <div class="tools" id="tools">
+        <button type="button" class="tool" id="undoBtn" disabled><svg class="icon" aria-hidden="true"><use href="#i-undo"/></svg>Undo</button>
+        <button type="button" class="tool" id="hintBtn"><svg class="icon" aria-hidden="true"><use href="#i-hint"/></svg>Hint</button>
+        <button type="button" class="tool" id="clearBtn"><svg class="icon" aria-hidden="true"><use href="#i-clear"/></svg>Clear</button>
+        <button type="button" class="tool" id="newBtn"><svg class="icon" aria-hidden="true"><use href="#i-new"/></svg>New</button>
+      </div>
+      <div class="win" id="winPanel" hidden>
+        <div class="win-text">
+          <h2 id="winTitle"></h2>
+          <p class="quiet" id="winSub"></p>
+        </div>
+        <button type="button" class="secondary" id="shareBtn">Share</button>
+        <button type="button" class="primary" id="newPuzzleBtn">New puzzle</button>
+      </div>
+    </div>
+  </main>
+
+  <div class="overlay" id="rulesOverlay" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="rulesTitle" tabindex="-1">
+      <h2 id="rulesTitle">How to play</h2>
+      <ul class="rules">
+        <li><svg viewBox="0 0 96 64" aria-hidden="true"><path class="r-grid" d="M1 1h93v62H1zM32 1v62M63 1v62M1 32h93"/><path class="r-line" d="M16 16H47V47H78"/><circle class="r-stop" cx="16" cy="16" r="10"/><circle class="r-stop" cx="78" cy="47" r="10"/><text x="16" y="20" class="r-num">1</text><text x="78" y="51" class="r-num">2</text></svg><span>Draw one line from 1 to the highest number, meeting the numbers in order.</span></li>
+        <li><svg viewBox="0 0 96 64" aria-hidden="true"><path class="r-grid" d="M1 1h93v62H1zM32 1v62M63 1v62M1 32h93"/><path class="r-line" d="M16 16V47H47V16H78V47"/><circle class="r-stop" cx="16" cy="16" r="10"/><circle class="r-stop" cx="78" cy="47" r="10"/><text x="16" y="20" class="r-num">1</text><text x="78" y="51" class="r-num">2</text></svg><span>Fill every square. Drag back along the line to rub it out.</span></li>
+        <li><svg viewBox="0 0 96 34" aria-hidden="true"><path class="r-grid" d="M1 1h93v32H1zM32 1v32M63 1v32"/><path class="r-wall" d="M48 3v28" transform="translate(15)"/><path class="r-line" d="M16 17H45"/></svg><span>The line can’t cross a thick wall.</span></li>
+      </ul>
+      <button type="button" class="primary" id="rulesCloseBtn">Play</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="levelsOverlay" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="levelsTitle">
+      <h2 id="levelsTitle">Choose a day</h2>
+      <p>Each day matches LinkedIn’s difficulty. Monday is the easiest and the weekend the hardest.</p>
+      <div class="day-tabs" id="dayTabs"></div>
+      <div class="levels-grid" id="levelsGrid"></div>
+      <button type="button" class="primary" id="playDayBtn"></button>
+      <button type="button" class="secondary" id="levelsCloseBtn">Close</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="newOverlay" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="newTitle">
+      <h2 id="newTitle">Start a new puzzle?</h2>
+      <p>The line you’ve drawn will be cleared.</p>
+      <button type="button" class="primary" id="newConfirmBtn">New puzzle</button>
+      <button type="button" class="secondary" id="newCancelBtn">Keep playing</button>
+    </div>
+  </div>
+
+  <script src="./js/engine.js"></script>
+  <script src="./js/weekdays.js"></script>
+  <script src="./js/vendor/zzfx.js"></script>
+  <script src="./js/vendor/confetti.js"></script>
+  <script src="./js/feel.js"></script>
+  <script src="./js/days.js"></script>
+  <script src="./js/shell.js"></script>
+  <script src="./js/app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js').catch(function () {});
+      });
+    }
+  </script>
+</body>
+</html>
